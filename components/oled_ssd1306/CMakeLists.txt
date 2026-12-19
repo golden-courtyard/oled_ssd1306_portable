@@ -1,0 +1,21 @@
+idf_component_register(
+    SRCS
+        "src/oled_transport.c"
+        "src/oled_panel.c"
+        "src/oled_display.c"
+        "src/oled_gfx.c"
+        "src/oled_text.c"
+        "src/oled_ssd1306.c"
+        "fonts/oled_font_data.c"
+        "src/esp_oled_i2c.c"
+    INCLUDE_DIRS
+        "include"
+        "boards"
+    REQUIRES
+        esp_driver_i2c
+        esp_driver_gpio
+    PRIV_REQUIRES
+        freertos
+        log
+        heap
+)

@@ -1,0 +1,20 @@
+# ESP-IDF build outputs and generated configuration
+build*/
+sdkconfig
+sdkconfig.old
+managed_components/
+dependencies.lock
+compile_commands.json
+
+# Host tests and local scratch space
+build_host/
+.ref_tmp/
+*.log
+*.err
+
+# Editors and operating-system files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,165 @@
+menu "OLED Board Configuration (HW-675 / generic)"
+
+    config BOARD_OLED_I2C_PORT
+        int "I2C controller port"
+        range 0 1
+        default 0
+        help
+            I2C master port used by the OLED. Use the HP I2C controller;
+            the ESP32-P4 LP I2C controller is not supported in v1.
+            Recommended: 0 (I2C_NUM_0).
+
+    config BOARD_OLED_SCL_GPIO
+        int "OLED I2C SCL GPIO (-1 = not configured)"
+        default 6 if IDF_TARGET_ESP32C3
+        default -1
+        help
+            ESP32-C3 HW-675: GPIO6. Pin config only from the example project
+            HW-675 WIFI_AP+OLED+连接闪灯 (HW_675_WIFI_AP_OLED1.ino):
+            "scl-->gpio6  sda-->gpio5", reset pin not used.
+            Recommended: board-specific from the schematic (HW-675 = 6).
+            ESP32-S3 / ESP32-P4: default is -1 (TODO); fill in your board's
+            schematic value or use components/oled_ssd1306/boards/*.h.
+
+    config BOARD_OLED_SDA_GPIO
+        int "OLED I2C SDA GPIO (-1 = not configured)"
+        default 5 if IDF_TARGET_ESP32C3
+        default -1
+        help
+            ESP32-C3 HW-675: GPIO5. Pin config only from the example project
+            HW-675 WIFI_AP+OLED+连接闪灯 (HW_675_WIFI_AP_OLED1.ino).
+            Recommended: board-specific from the schematic (HW-675 = 5).
+            ESP32-S3 / ESP32-P4: default is -1 (TODO); fill in your board value.
+
+    config BOARD_OLED_I2C_SPEED_HZ
+        int "OLED I2C SCL speed (Hz)"
+        range 10000 1000000
+        default 400000
+        help
+            Recommended: 400000 (400 kHz per SSD1306 recommendation).
+            Never raised automatically.  When sharing the bus, use the
+            slowest device's rate (and keep the device speed <= the rates
+            the other devices can tolerate).
+
+    config BOARD_OLED_I2C_ADDR
+        hex "OLED 7-bit I2C address"
+        default 0x3C
+        help
+            7-bit address. Recommended: 0x3C (0x3D compatible).
+            This is a generic default (not taken from the HW-675 pin
+            example); verify on your module.  The 0x78 used by the original
+            STM32 code is the 8-bit write address and is rejected.
+
+    config BOARD_OLED_WIDTH
+        int "Panel width (pixels)"
+        range 8 128
+        default 72 if IDF_TARGET_ESP32C3
+        default 128
+        help
+            Recommended: actual panel width.
+            ESP32-C3 HW-675: 72 (0.42" SSD1306 72x40 panel; the visible glass is
+            mapped to controller RAM columns 28..99, see COL_OFFSET).
+            Other targets: generic default 128 (verify).
+
+    config BOARD_OLED_HEIGHT
+        int "Panel height (pixels, multiple of 8)"
+        range 8 64
+        default 40 if IDF_TARGET_ESP32C3
+        default 64
+        help
+            Recommended: actual panel height (multiple of 8).
+            ESP32-C3 HW-675: 40 (5 pages, 360-byte framebuffer).
+            Other targets: generic default 64 (verify).
+
+    config BOARD_OLED_COL_OFFSET
+        int "Column offset in controller RAM"
+        range 0 48
+        default 28 if IDF_TARGET_ESP32C3
+        default 0
+        help
+            Recommended: 28 for HW-675 72x40 (visible area starts at RAM column
+            28, i.e. RAM columns 28..99); 0 for 128x64 panels starting at column
+            0; SH1106 typically needs 2.
+
+    config BOARD_OLED_PAGE_OFFSET
+        int "Page offset in controller RAM"
+        range 0 4
+        default 0
+        help
+            Recommended: 0.
+
+    choice BOARD_OLED_ROTATION
+        prompt "Display rotation (recommended: 0; use 90/270 for portrait)"
+        default BOARD_OLED_ROTATION_0
+        config BOARD_OLED_ROTATION_0
+            bool "0 degrees"
+        config BOARD_OLED_ROTATION_90
+            bool "90 degrees"
+        config BOARD_OLED_ROTATION_180
+            bool "180 degrees"
+        config BOARD_OLED_ROTATION_270
+            bool "270 degrees"
+    endchoice
+
+    config BOARD_OLED_COM_PINS
+        hex "COM pins hardware config (0 = auto)"
+        default 0x0
+        help
+            Recommended: 0 (auto: 0x12 if height > 32, else 0x02).
+            Explicit values are 0x12 or 0x02.
+
+    config BOARD_OLED_CONTRAST
+        hex "Initial contrast (0x00..0xFF)"
+        default 0xCF
+        help
+            Recommended: 0xCF.
+
+    config BOARD_OLED_MIRROR_X
+        bool "Panel-level horizontal mirror (A0/A1)"
+        default n
+        help
+            Recommended: n (false, normal A1).
+
+    config BOARD_OLED_MIRROR_Y
+        bool "Panel-level vertical mirror (C0/C8)"
+        default n
+        help
+            Recommended: n (false, normal C8).
+
+    config BOARD_OLED_TIMEOUT_MS
+        int "Per-transaction I2C timeout (ms)"
+        range 100 60000
+        default 1000
+        help
+            Recommended: 1000 ms.  Every transaction/lock wait is bounded;
+            0 in the C API falls back to 1000 ms.
+
+    config BOARD_OLED_RESET_GPIO
+        int "Optional RESET GPIO (-1 = not wired)"
+        default -1
+        help
+            Recommended: -1 (4-pin I2C OLED modules normally have no RESET
+            pin).  If your board wires RESET to a GPIO, set it here.
+
+    config BOARD_OLED_RESET_ACTIVE_LOW
+        bool "RESET pin is active low"
+        default y
+        help
+            Recommended: y (true, usual active-low reset pin).
+
+    config BOARD_OLED_ENABLE_INTERNAL_PULLUP
+        bool "Enable weak internal I2C pull-ups"
+        default n
+        help
+            Recommended: n (false); use external pull-ups (e.g. 4.7k) for
+            400 kHz operation.
+
+    config BOARD_OLED_USE_LOCK
+        bool "Create a recursive mutex for multi-step OLED transactions"
+        default y
+        help
+            Recommended: y (true).  Protects 'set window + write data'
+            sequences.  It does not make the framebuffer thread-safe; use
+            one display task or an external mutex around draw + flush.
+
+endmenu
